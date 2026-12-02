@@ -91,6 +91,26 @@ export default function SuppliersPage () {
     }
   }
 
+  async function handleDelete (id: number) {
+    if (!confirm("Remove this supplier?")) return;
+    setError("");
+
+    try {
+      const res = await fetch(`/api/suppliers?id=${id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to remove supplier");
+        return;
+      }
+      if (editingId === id) {
+        resetForm();
+      }
+      await loadSuppliers();
+    } catch {
+      setError("Failed to remove supplier");
+    }
+  }
+
   if (loading) {
     return <p className="text-[#6B7280]">Loading suppliers...</p>;
   }
@@ -192,12 +212,18 @@ export default function SuppliersPage () {
                   <td className="py-2.5 px-3 text-[#111827]">{s.address}</td>
                   <td className="py-2.5 px-3 text-[#111827]">{s.contactPerson}</td>
                   <td className="py-2.5 px-3 text-[#111827]">{s.phone}</td>
-                  <td className="py-2.5 px-3">
+                  <td className="py-2.5 px-3 flex gap-2">
                     <button
                       onClick={() => startEdit(s)}
                       className="px-3 py-1 border border-[#E5E7EB] rounded-lg text-xs font-medium text-[#111827] hover:bg-[#F9FAFB]"
                     >
                       Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(s.id)}
+                      className="px-3 py-1 border border-[#DC2626] rounded-lg text-xs font-medium text-[#DC2626] hover:bg-[#F9FAFB]"
+                    >
+                      Remove
                     </button>
                   </td>
                 </tr>
