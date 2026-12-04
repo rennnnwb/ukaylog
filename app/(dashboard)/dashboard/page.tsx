@@ -31,6 +31,13 @@ interface StockVariance {
   countDate: string;
 }
 
+interface TopBale {
+  baleCode: string;
+  category: string;
+  itemsSold: number;
+  totalSales: number;
+}
+
 interface DashboardData {
   totalAvailable: number;
   totalSoldToday: number;
@@ -41,6 +48,7 @@ interface DashboardData {
   salesByCategory: CategorySale[];
   supplierStats: SupplierStat[];
   stockVariances: StockVariance[];
+  topSellingBales: TopBale[];
 }
 
 export default function DashboardPage () {
@@ -173,7 +181,7 @@ export default function DashboardPage () {
       </div>
 
       {/* Row 2: Supplier Performance (Q4) + Stock Count Variances (Q5) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl shadow-sm p-4 md:p-6">
           <h2 className="text-lg font-semibold text-[#111827] mb-4">Supplier Performance</h2>
           {data && data.supplierStats.length === 0 ? (
@@ -247,6 +255,39 @@ export default function DashboardPage () {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Row 3: Top-Selling Bales */}
+      <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-xl shadow-sm p-4 md:p-6">
+        <h2 className="text-lg font-semibold text-[#111827] mb-4">Top-Selling Bales</h2>
+        {data && data.topSellingBales.length === 0 ? (
+          <p className="text-sm text-[#6B7280]">No bale sales recorded yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left whitespace-nowrap">
+              <thead>
+                <tr className="bg-[#0F766E] text-[#FFFFFF]">
+                  <th className="py-2.5 px-3">Bale Code</th>
+                  <th className="py-2.5 px-3">Category</th>
+                  <th className="py-2.5 px-3">Items Sold</th>
+                  <th className="py-2.5 px-3">Total Sales</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.topSellingBales.map((row) => (
+                  <tr key={row.baleCode} className="border-b border-[#E5E7EB]">
+                    <td className="py-2.5 px-3 text-[#111827] font-medium">{row.baleCode}</td>
+                    <td className="py-2.5 px-3 text-[#111827]">{row.category}</td>
+                    <td className="py-2.5 px-3 text-[#111827]">{row.itemsSold}</td>
+                    <td className="py-2.5 px-3 text-[#16A34A] font-medium">
+                      ₱{Number(row.totalSales).toFixed(2)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

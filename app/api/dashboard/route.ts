@@ -52,6 +52,11 @@ export async function GET () {
       "SELECT COUNT(*) AS total, COALESCE(SUM(cost), 0) AS totalCapital FROM Bale WHERE YEAR(dateReceived) = YEAR(CURDATE()) AND MONTH(dateReceived) = MONTH(CURDATE())"
     );
 
+    // Top-Selling Bales
+    const topSellingBales = await query(
+      "SELECT Bale.baleCode, Bale.category, COUNT(SaleItem.id) AS itemsSold, COALESCE(SUM(SaleItem.salePrice), 0) AS totalSales FROM Bale JOIN Item ON Bale.id = Item.baleId JOIN SaleItem ON Item.id = SaleItem.itemId GROUP BY Bale.baleCode, Bale.category HAVING COUNT(SaleItem.id) >= 1 ORDER BY itemsSold DESC LIMIT 10"
+    );
+
     // 4. Return JSON
     return NextResponse.json({
       totalAvailable: Number(availableRows[0]?.total || 0),
@@ -63,6 +68,7 @@ export async function GET () {
       salesByCategory,
       supplierStats,
       stockVariances,
+      topSellingBales,
     });
   } catch {
     return NextResponse.json({ error: "Failed to load dashboard" }, { status: 500 });
